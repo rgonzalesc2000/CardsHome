@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171126">
+  <title>CardsHome | Tus cartas, a un clic</title>
+  <style>
+    :root {
+      --bg: #100c19;
+      --surface: #1c1629;
+      --surface-2: #261d38;
+      --purple: #7954bd;
+      --purple-light: #a98be8;
+      --gold: #e8c66a;
+      --gold-dark: #b9953d;
+      --white: #fffdf8;
+      --muted: #c1b9cf;
+      --line: rgba(232, 198, 106, .22);
+      --danger: #ff8b8b;
+      --success: #9cdeb2;
+      --radius: 18px;
+      --shadow: 0 14px 35px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(121, 84, 189, .22), transparent 32rem),
+        var(--bg);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(100% - 28px, 760px); margin: 0 auto; }
+    .topbar {
+      padding: 20px 0 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      flex: 0 0 auto;
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #38264f, #21182f);
+      color: var(--gold);
+      font-size: 1.35rem;
+    }
+    .brand-name { margin: 0; font-size: 1.12rem; font-weight: 850; letter-spacing: .02em; }
+    .brand-tag { margin: 1px 0 0; color: var(--muted); font-size: .75rem; }
+    .admin-open {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--gold);
+      font-size: .8rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .hero { padding: 27px 0 19px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.08; letter-spacing: -.045em; }
+    .hero p:last-child { margin: 10px 0 0; max-width: 560px; color: var(--muted); font-size: .94rem; }
+    .section { margin: 22px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }
+    .section-note { color: var(--muted); font-size: .77rem; }
+    .products { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .product {
+      display: flex;
+      flex-direction: column;
+      min-height: 175px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(150deg, var(--surface-2), var(--surface));
+      box-shadow: var(--shadow);
+    }
+    .product-icon {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      margin-bottom: 11px;
+      border-radius: 12px;
+      background: rgba(232, 198, 106, .12);
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+    .product h3 { margin: 0; font-size: .91rem; line-height: 1.25; }
+    .product-price { margin: 7px 0 13px; color: var(--gold); font-size: 1.08rem; font-weight: 850; }
+    .product button { margin-top: auto; }
+    .btn {
+      min-height: 45px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 13px;
+      font-weight: 850;
+      transition: transform .12s, filter .12s;
+    }
+    .btn:active { transform: scale(.985); }
+    .btn-primary { background: linear-gradient(135deg, #9a75d7, #7048b2); color: white; }
+    .btn-gold { background: linear-gradient(135deg, #f1d985, #d4ad4e); color: #21182b; }
+    .btn-muted { border: 1px solid var(--line); background: #302641; color: var(--white); }
+    .btn-danger { border: 1px solid rgba(255,139,139,.35); background: rgba(255,139,139,.1); color: #ffc0c0; }
+    .btn-block { width: 100%; }
+    .cart-box, .form-box, .admin-box {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(28, 22, 41, .94);
+      box-shadow: var(--shadow);
+    }
+    .empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .88rem; }
+    .cart-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 9px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .cart-row:first-child { padding-top: 0; }
+    .cart-title { margin: 0; font-size: .88rem; font-weight: 800; }
+    .cart-unit { margin: 3px 0 0; color: var(--muted); font-size: .75rem; }
+    .cart-controls { display: flex; align-items: center; gap: 7px; margin-top: 9px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #302641;
+      color: var(--white);
+      font-weight: 900;
+    }
+    .qty-value { min-width: 18px; text-align: center; font-size: .84rem; font-weight: 800; }
+    .remove-btn { margin-left: 5px; border: 0; background: transparent; color: #ffaaaa; font-size: .75rem; }
+    .cart-line-total { align-self: center; color: var(--gold); font-size: .9rem; font-weight: 850; white-space: nowrap; }
+    .totals { margin-top: 14px; }
+    .total-line { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0; color: var(--muted); font-size: .87rem; }
+    .total-line.grand { margin-top: 11px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--white); font-size: 1.02rem; font-weight: 850; }
+    .grand strong { color: var(--gold); font-size: 1.35rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 6px; color: #eee8f6; font-size: .8rem; font-weight: 750; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 12px;
+      outline: none;
+      background: #130f1d;
+      color: var(--white);
+      font-size: .9rem;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--purple-light); box-shadow: 0 0 0 3px rgba(169,139,232,.14); }
+    input::placeholder, textarea::placeholder { color: #82798f; }
+    select option { background: #1c1629; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: .72rem; }
+    .shipping-info {
+      margin: 13px 0 15px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(232,198,106,.08);
+      color: #e9d9a8;
+      font-size: .77rem;
+    }
+    .notice { min-height: 20px; margin: 10px 0 0; color: var(--danger); font-size: .8rem; }
+    .fine-print { margin: 13px 0 0; color: var(--muted); text-align: center; font-size: .72rem; }
+    footer { padding: 25px 0 35px; color: var(--muted); text-align: center; font-size: .75rem; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0,0,0,.72);
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(100%, 720px);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #1c1629;
+      box-shadow: 0 25px 80px rgba(0,0,0,.5);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .modal-head h2 { color: var(--gold); }
+    .close-btn { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: #302641; color: white; font-size: 1.2rem; }
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 13px 0; }
+    .stat { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: #251d34; }
+    .stat span { display: block; color: var(--muted); font-size: .72rem; }
+    .stat strong { display: block; margin-top: 5px; color: var(--gold); font-size: 1.2rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 610px; font-size: .78rem; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; vertical-align: top; }
+    th { background: #302641; color: var(--gold); }
+    td { color: #eee8f6; }
+    tr:last-child td { border-bottom: 0; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 13px 0; }
+    .admin-actions .btn { flex: 1; }
+    .login-form { display: flex; gap: 9px; }
+    .login-form input { flex: 1; min-width: 0; }
+    .admin-message { min-height: 18px; margin: 9px 0 0; color: var(--danger); font-size: .8rem; }
+    .demo-label { margin: 8px 0 0; color: var(--muted); font-size: .7rem; }
+    @media (min-width: 620px) {
+      .topbar { padding-top: 24px; }
+      .hero { padding-top: 36px; }
+      .products { grid-template-columns: repeat(4, 1fr); }
+      .product { min-height: 195px; }
+      .cart-box, .form-box { padding: 21px; }
+    }
+    @media (max-width: 390px) {
+      .wrap { width: min(100% - 20px, 760px); }
+      .products { gap: 8px; }
+      .product { padding: 11px; min-height: 168px; }
+      .product h3 { font-size: .82rem; }
+      .product .btn { padding: 9px 7px; font-size: .78rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .login-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <p class="brand-name">CardsHome</p>
+          <p class="brand-tag">Cartas que te emocionan</p>
+        </div>
+      </div>
+      <button class="admin-open" id="openAdmin" type="button">⚙ Panel emprendedora</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Colecciona tus favoritas</p>
+      <h1>Tus cartas, <span style="color:var(--gold)">a un clic.</span></h1>
+      <p>Elige tus cartas, arma tu pedido y coordina tu entrega en Lima. ¡Así de fácil!</p>
+    </section>
+
+    <section class="section" aria-labelledby="catalogTitle">
+      <div class="section-head">
+        <h2 id="catalogTitle">Nuestro catálogo</h2>
+        <span class="section-note">Precios en soles</span>
+      </div>
+      <div class="products" id="productList"></div>
+    </section>
+
+    <section class="section" aria-labelledby="cartTitle">
+      <div class="section-head">
+        <h2 id="cartTitle">Tu carrito</h2>
+        <span class="section-note" id="cartCount">0 productos</span>
+      </div>
+      <div class="cart-box">
+        <div id="cartItems" class="empty">Tu carrito está vacío. ¡Agrega tus cartas favoritas!</div>
+        <div id="cartTotals" class="totals hidden">
+          <div class="total-line"><span>Subtotal</span><strong id="subtotal">S/ 0.00</strong></div>
+          <div class="total-line"><span>Envío</span><strong id="shippingAmount">Se calcula al elegir distrito</strong></div>
+          <div class="total-line grand"><span>Total estimado</span><strong id="grandTotal">S/ 0.00</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="formTitle">
+      <div class="section-head">
+        <h2 id="formTitle">Datos para tu pedido</h2>
+        <span class="section-note">Completa tus datos</span>
+      </div>
+      <div class="form-box">
+        <form id="orderForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="customerName">Nombre completo</label>
+              <input id="customerName" name="customerName" type="text" autocomplete="name" placeholder="Ej. Ana Pérez" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="phone">Celular</label>
+              <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="9XXXXXXXX" maxlength="9" pattern="9[0-9]{8}" required>
+              <p class="hint">9 dígitos y empieza con 9.</p>
+            </div>
+            <div class="field">
+              <label for="district">Distrito de entrega</label>
+              <select id="district" name="district" required>
+                <option value="">Selecciona tu distrito</option>
+                <option value="Miraflores">Miraflores — S/ 5</option>
+                <option value="San Borja">San Borja — S/ 5</option>
+                <option value="Jesús María">Jesús María — S/ 6</option>
+                <option value="Surco">Surco — S/ 7</option>
+                <option value="Lima Cercado">Lima Cercado — S/ 8</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deliveryDate">Fecha de entrega</label>
+              <input id="deliveryDate" name="deliveryDate" type="date" required>
+            </div>
+            <div class="field full">
+              <label for="address">Dirección completa</label>
+              <textarea id="address" name="address" rows="2" maxlength="180" placeholder="Av./Jr., número, departamento y referencia" required></textarea>
+            </div>
+          </div>
+          <div class="shipping-info" id="shippingInfo">El costo de envío se calculará cuando elijas tu distrito.</div>
+          <button class="btn btn-gold btn-block" type="submit">Enviar pedido por WhatsApp</button>
+          <p class="notice" id="formMessage" role="alert"></p>
+          <p class="fine-print">Tu pedido se guardará en este dispositivo y se abrirá WhatsApp con el resumen listo para enviar.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">CardsHome · Lima, Perú · Gracias por apoyar nuestro emprendimiento 💜</footer>
+
+  <!-- Ventana del panel privado de demostración -->
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="adminTitle">Panel de la emprendedora</h2>
+        <button class="close-btn" id="closeAdmin" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <div id="loginArea">
+        <p style="color:var(--muted);font-size:.85rem;margin-top:0">Ingresa la clave de demostración para revisar los pedidos guardados en este navegador.</p>
+        <form class="login-form" id="loginForm">
+          <input id="adminPassword" type="password" placeholder="Clave de acceso" autocomplete="current-password" required>
+          <button class="btn btn-primary" type="submit">Ingresar</button>
+        </form>
+        <p class="admin-message" id="loginMessage" role="alert"></p>
+        <p class="demo-label">Clave de demostración: cards2026</p>
+      </div>
+
+      <div id="adminContent" class="hidden">
+        <div class="admin-stats">
+          <div class="stat"><span>Pedidos registrados</span><strong id="ordersCount">0</strong></div>
+          <div class="stat"><span>Total vendido registrado</span><strong id="salesTotal">S/ 0.00</strong></div>
+        </div>
+        <div class="admin-actions">
+          <button class="btn btn-gold" id="exportCsv" type="button">Exportar pedidos CSV</button>
+          <button class="btn btn-muted" id="logoutAdmin" type="button">Cerrar sesión</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º / Fecha</th>
+                <th>Cliente</th>
+                <th>Pedido</th>
+                <th>Entrega</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
+        <p class="demo-label">Los pedidos se guardan solo en el almacenamiento local de este navegador. Los pedidos de ejemplo están identificados como DEMO.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // Catálogo fijo: los precios se pueden editar aquí cuando el negocio los actualice.
+    const PRODUCTS = [
+      { id: "pokemon", name: "Carta Pokemon", price: 50, icon: "🃏" },
+      { id: "yugioh", name: "Carta Yugioh", price: 60, icon: "✨" },
+      { id: "pack-pokemon", name: "Pack x5 Carta Pokemon", price: 200, icon: "🎴" },
+      { id: "pack-yugioh", name: "Pack x5 Carta Yugioh", price: 250, icon: "🌟" }
+    ];
+
+    // Tarifas de envío por distrito, expresadas en soles.
+    const SHIPPING = {
+      "Miraflores": 5,
+      "San Borja": 5,
+      "Jesús María": 6,
+      "Surco": 7,
+      "Lima Cercado": 8
+    };
+
+    const STORAGE_KEY = "cardshome_orders_v1";
+    const WHATSAPP_NUMBER = "51920695552";
+
+    // CLAVE DE DEMOSTRACIÓN, NO ES SEGURIDAD REAL:
+    // Esta clave está en el código del navegador y solo sirve para ocultar el panel
+    // en una demostración local. No protege información sensible.
+    const DEMO_ADMIN_PASSWORD = "cards2026";
+
+    let cart = {};
+    let adminUnlocked = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Formatea importes en soles peruanos.
+    function money(value) {
+      return "S/ " + Number(value).toFixed(2);
+    }
+
+    // Obtiene la fecha local en formato AAAA-MM-DD, sin desfase por zona horaria.
+    function localDateString(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    // Lee pedidos guardados y maneja el caso de almacenamiento vacío o dañado.
+    function getOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.error("No se pudieron leer los pedidos guardados:", error);
+        return [];
+      }
+    }
+
+    // Guarda todos los pedidos en el navegador, sin enviar datos a ningún servidor.
+    function saveOrders(orders) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        return true;
+      } catch (error) {
+        console.error("No se pudieron guardar los pedidos:", error);
+        return false;
+      }
+    }
+
+    // Carga tres pedidos ficticios la primera vez que se abre esta versión.
+    // Los ejemplos sirven para probar el panel y no representan ventas reales.
+    function seedDemoOrders() {
+      if (localStorage.getItem(STORAGE_KEY) !== null) return;
+
+      const today = localDateString();
+      const demoOrders = [
+        {
+          id: "DEMO-001",
+          createdAt: new Date().toISOString(),
+          customerName: "Camila Rojas",
+          phone: "900000001",
+          district: "Surco",
+          address: "Dirección de prueba, Surco",
+          deliveryDate: today,
+          items: [{ id: "pack-pokemon", name: "Pack x5 Carta Pokemon", price: 200, quantity: 1 }],
+          subtotal: 200,
+          shipping: 7,
+          total: 207,
+          demo: true
+        },
+        {
+          id: "DEMO-002",
+          createdAt: new Date().toISOString(),
+          customerName: "Lucía Paredes",
+          phone: "900000002",
+          district: "San Borja",
+          address: "Dirección de prueba, San Borja",
+          deliveryDate: today,
+          items: [{ id: "pokemon", name: "Carta Pokemon", price: 50, quantity: 12 }],
+          subtotal: 600,
+          shipping: 5,
+          total: 605,
+          demo: true
+        },
+        {
+          id: "DEMO-003",
+          createdAt: new Date().toISOString(),
+          customerName: "Valeria Torres",
+          phone: "900000003",
+          district: "Miraflores",
+          address: "Dirección de prueba, Miraflores",
+          deliveryDate: today,
+          items: [{ id: "yugioh", name: "Carta Yugioh", price: 60, quantity: 2 }],
+          subtotal: 120,
+          shipping: 5,
+          total: 125,
+          demo: true
+        }
+      ];
+
+      saveOrders(demoOrders);
+    }
+
+    // Dibuja las tarjetas del catálogo a partir de la lista de productos.
+    function renderProducts() {
+      $("productList").innerHTML = PRODUCTS.map(product => `
+        <article class="product">
+          <div class="product-icon" aria-hidden="true">${product.icon}</div>
+          <h3>${product.name}</h3>
+          <p class="product-price">${money(product.price)}</p>
+          <button class="btn btn-primary btn-block" type="button" data-add="${product.id}">Agregar</button>
+        </article>
+      `).join("");
+    }
+
+    // Agrega una unidad del producto seleccionado al carrito.
+    function addToCart(productId) {
+      const product = PRODUCTS.find(item => item.id === productId);
+      if (!product) return;
+      cart[productId] = (cart[productId] || 0) + 1;
+      renderCart();
+    }
+
+    // Cambia la cantidad de un producto del carrito o lo elimina si llega a cero.
+    function changeCartQuantity(productId, change) {
+      const nextQuantity = (cart[productId] || 0) + change;
+      if (nextQuantity <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = nextQuantity;
+      }
+      renderCart();
+    }
+
+    // Calcula el subtotal del carrito sin incluir el envío.
+    function getSubtotal() {
+      return PRODUCTS.reduce((sum, product) => {
+        return sum + product.price * (cart[product.id] || 0);
+      }, 0);
+    }
+
+    // Calcula cuántas unidades hay en el carrito.
+    function getCartQuantity() {
+      return Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+    }
+
+    // Dibuja el carrito y actualiza el resumen de importes.
+    function renderCart() {
+      const cartItems = $("cartItems");
+      const entries = PRODUCTS.filter(product => (cart[product.id] || 0) > 0);
+      $("cartCount").textContent = `${getCartQuantity()} ${getCartQuantity() === 1 ? "unidad" : "unidades"}`;
+
+      if (entries.length === 0) {
+        cartItems.className = "empty";
+        cartItems.textContent = "Tu carrito está vacío. ¡Agrega tus cartas favoritas!";
+        $("cartTotals").classList.add("hidden");
+        updateShippingPreview();
+        return;
+      }
+
+      cartItems.className = "";
+      cartItems.innerHTML = entries.map(product => {
+        const quantity = cart[product.id];
+        return `
+          <div class="cart-row">
+            <div>
+              <p class="cart-title">${product.name}</p>
+              <p class="cart-unit">${money(product.price)} c/u</p>
+              <div class="cart-controls">
+                <button class="qty-btn" type="button" data-change="-1" data-id="${product.id}" aria-label="Quitar una unidad">−</button>
+                <span class="qty-value">${quantity}</span>
+                <button class="qty-btn" type="button" data-change="1" data-id="${product.id}" aria-label="Agregar una unidad">+</button>
+                <button class="remove-btn" type="button" data-remove="${product.id}">Eliminar</button>
+              </div>
+            </div>
+            <div class="cart-line-total">${money(product.price * quantity)}</div>
+          </div>
+        `;
+      }).join("");
+
+      $("cartTotals").classList.remove("hidden");
+      $("subtotal").textContent = money(getSubtotal());
+      updateShippingPreview();
+    }
+
+    // Actualiza el costo de envío y total estimado cuando se elige un distrito.
+    function updateShippingPreview() {
+      const district = $("district").value;
+      const shipping = SHIPPING[district];
+      const subtotal = getSubtotal();
+
+      if (district && shipping !== undefined) {
+        $("shippingAmount").textContent = money(shipping);
+        $("grandTotal").textContent = money(subtotal + shipping);
+        $("shippingInfo").textContent = `El envío a ${district} cuesta ${money(shipping)}.`;
+      } else {
+        $("shippingAmount").textContent = "Se calcula al elegir distrito";
+        $("grandTotal").textContent = money(subtotal);
+        $("shippingInfo").textContent = "El costo de envío se calculará cuando elijas tu distrito.";
+      }
+    }
+
+    // Convierte los productos del carrito en una lista lista para guardar en el pedido.
+    function getCartItemsForOrder() {
+      return PRODUCTS
+        .filter(product => (cart[product.id] || 0) > 0)
+        .map(product => ({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: cart[product.id]
+        }));
+    }
+
+    // Valida los datos del formulario y los requisitos del pedido.
+    function validateOrderForm() {
+      const name = $("customerName").value.trim();
+      const phone = $("phone").value.trim();
+      const district = $("district").value;
+      const address = $("address").value.trim();
+      const date = $("deliveryDate").value;
+      const today = localDateString();
+
+      if (getCartQuantity() < 1) return "Agrega al menos un producto a tu carrito.";
+      if (name.length < 2) return "Ingresa tu nombre completo.";
+      if (!/^9\d{8}$/.test(phone)) return "El celular debe tener 9 dígitos y empezar con 9.";
+      if (!Object.prototype.hasOwnProperty.call(SHIPPING, district)) return "Selecciona uno de los distritos disponibles.";
+      if (address.length < 5) return "Escribe una dirección completa y una referencia.";
+      if (!date) return "Selecciona una fecha de entrega.";
+      if (date < today) return "La fecha de entrega no puede ser anterior a hoy.";
+      return "";
+    }
+
+    // Crea un código de pedido sencillo usando fecha y hora.
+    function createOrderId() {
+      const now = new Date();
+      const stamp = localDateString(now).replaceAll("-", "") +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0") +
+        String(now.getSeconds()).padStart(2, "0");
+      return "CH-" + stamp;
+    }
+
+    // Construye el mensaje de WhatsApp con el detalle y total del pedido.
+    function buildWhatsAppMessage(order) {
+      const lines = order.items.map(item =>
+        `• ${item.name} x ${item.quantity} — ${money(item.price * item.quantity)}`
+      );
+
+      return [
+        "¡Hola, CardsHome! Quiero realizar este pedido:",
+        "",
+        ...lines,
+        "",
+        `Subtotal: ${money(order.subtotal)}`,
+        `Envío (${order.district}): ${money(order.shipping)}`,
+        `TOTAL: ${money(order.total)}`,
+        "",
+        "Datos de entrega:",
+        `Nombre: ${order.customerName}`,
+        `Celular: ${order.phone}`,
+        `Distrito: ${order.district}`,
+        `Dirección: ${order.address}`,
+        `Fecha de entrega: ${order.deliveryDate}`,
+        "",
+        `Código de pedido: ${order.id}`
+      ].join("\n");
+    }
+
+    // Procesa el pedido: valida, guarda localmente y abre WhatsApp con el mensaje.
+    function submitOrder(event) {
+      event.preventDefault();
+      $("formMessage").textContent = "";
+
+      const validationMessage = validateOrderForm();
+      if (validationMessage) {
+        $("formMessage").textContent = validationMessage;
+        return;
+      }
+
+      const items = getCartItemsForOrder();
+      const subtotal = getSubtotal();
+      const shipping = SHIPPING[$("district").value];
+
+      const order = {
+        id: createOrderId(),
+        createdAt: new Date().toISOString(),
+        customerName: $("customerName").value.trim(),
+        phone: $("phone").value.trim(),
+        district: $("district").value,
+        address: $("address").value.trim(),
+        deliveryDate: $("deliveryDate").value,
+        items,
+        subtotal,
+        shipping,
+        total: subtotal + shipping,
+        demo: false
+      };
+
+      const orders = getOrders();
+      orders.unshift(order);
+
+      if (!saveOrders(orders)) {
+        $("formMessage").textContent = "No se pudo guardar el pedido en este dispositivo. Revisa el espacio disponible del navegador.";
+        return;
+      }
+
+      const message = buildWhatsAppMessage(order);
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+      // Se abre WhatsApp únicamente después de guardar el pedido en localStorage.
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+      $("formMessage").style.color = "var(--success)";
+      $("formMessage").textContent = `¡Pedido ${order.id} guardado! Se abrió WhatsApp con el resumen listo para enviar.`;
+      cart = {};
+      renderCart();
+      $("orderForm").reset();
+      $("deliveryDate").min = localDateString();
+      updateShippingPreview();
+    }
+
+    // Abre el panel de administración en modo bloqueado.
+    function openAdminModal() {
+      $("adminModal").classList.add("show");
+      $("loginArea").classList.remove("hidden");
+      $("adminContent").classList.add("hidden");
+      $("adminPassword").value = "";
+      $("loginMessage").textContent = "";
+      $("adminPassword").focus();
+    }
+
+    // Comprueba la clave de demostración en el propio navegador.
+    function loginAdmin(event) {
+      event.preventDefault();
+      if ($("adminPassword").value !== DEMO_ADMIN_PASSWORD) {
+        $("loginMessage").textContent = "La clave no es correcta. Inténtalo nuevamente.";
+        return;
+      }
+
+      adminUnlocked = true;
+      $("loginArea").classList.add("hidden");
+      $("adminContent").classList.remove("hidden");
+      renderAdminPanel();
+    }
+
+    // Cierra el panel y vuelve a solicitar la clave la próxima vez.
+    function closeAdminModal() {
+      $("adminModal").classList.remove("show");
+      adminUnlocked = false;
+    }
+
+    // Escapa texto antes de insertarlo en celdas HTML de la tabla.
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    // Muestra los pedidos guardados, cantidad de pedidos y total vendido registrado.
+    function renderAdminPanel() {
+      if (!adminUnlocked) return;
+      const orders = getOrders();
+      const totalSales = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+      $("ordersCount").textContent = orders.length;
+      $("salesTotal").textContent = money(totalSales);
+
+      if (orders.length === 0) {
+        $("ordersTable").innerHTML = '<tr><td colspan="5">Todavía no hay pedidos guardados.</td></tr>';
+        return;
+      }
+
+      $("ordersTable").innerHTML = orders.map(order => {
+        const productText = (order.items || []).map(item =>
+          `${escapeHtml(item.name)} × ${Number(item.quantity)}`
+        ).join("<br>");
+        const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString("es-PE") : "—";
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(order.id)}</strong><br><span style="color:var(--muted)">${escapeHtml(dateText)}</span>${order.demo ? '<br><span style="color:var(--gold)">DEMO</span>' : ""}</td>
+            <td>${escapeHtml(order.customerName)}<br><span style="color:var(--muted)">${escapeHtml(order.phone)}</span></td>
+            <td>${productText}</td>
+            <td>${escapeHtml(order.district)}<br><span style="color:var(--muted)">${escapeHtml(order.deliveryDate || "—")}</span></td>
+            <td><strong>${money(Number(order.total || 0))}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Descarga los pedidos como CSV compatible con Excel.
+    function exportOrdersCsv() {
+      if (!adminUnlocked) return;
+      const orders = getOrders();
+      const headers = ["Codigo", "Fecha registro", "Cliente", "Celular", "Distrito", "Direccion", "Fecha entrega", "Productos", "Subtotal", "Envio", "Total", "Demo"];
+      const rows = orders.map(order => [
+        order.id,
+        order.createdAt ? new Date(order.createdAt).toLocaleString("es-PE") : "",
+        order.customerName,
+        order.phone,
+        order.district,
+        order.address,
+        order.deliveryDate,
+        (order.items || []).map(item => `${item.name} x ${item.quantity}`).join(" | "),
+        order.subtotal,
+        order.shipping,
+        order.total,
+        order.demo ? "SI" : "NO"
+      ]);
+
+      // Las comillas dobles y comas se escapan para conservar cada dato en su columna.
+      const csvCell = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(";")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cardshome_pedidos_${localDateString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Eventos del catálogo y del carrito: delegación para mantener el código simple.
+    $("productList").addEventListener("click", event => {
+      const button = event.target.closest("[data-add]");
+      if (button) addToCart(button.dataset.add);
+    });
+
+    $("cartItems").addEventListener("click", event => {
+      const changeButton = event.target.closest("[data-change]");
+      const removeButton = event.target.closest("[data-remove]");
+
+      if (changeButton) {
+        changeCartQuantity(changeButton.dataset.id, Number(changeButton.dataset.change));
+      }
+      if (removeButton) {
+        delete cart[removeButton.dataset.remove];
+        renderCart();
+      }
+    });
+
+    // Conecta formulario, selector de distrito y controles del panel.
+    $("district").addEventListener("change", updateShippingPreview);
+    $("orderForm").addEventListener("submit", submitOrder);
+    $("openAdmin").addEventListener("click", openAdminModal);
+    $("closeAdmin").addEventListener("click", closeAdminModal);
+    $("loginForm").addEventListener("submit", loginAdmin);
+    $("logoutAdmin").addEventListener("click", closeAdminModal);
+    $("exportCsv").addEventListener("click", exportOrdersCsv);
+
+    $("adminModal").addEventListener("click", event => {
+      if (event.target === $("adminModal")) closeAdminModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && $("adminModal").classList.contains("show")) {
+        closeAdminModal();
+      }
+    });
+
+    // Inicializa fecha mínima, ejemplos y vistas al abrir la página.
+    $("deliveryDate").min = localDateString();
+    seedDemoOrders();
+    renderProducts();
+    renderCart();
+    updateShippingPreview();
+  </script>
+</body>
+</html>
